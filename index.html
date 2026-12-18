@@ -18,7 +18,18 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
     <style>
-      * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+      /* holding a button must never select text (the blue highlight /
+         magnifier on iPhone): nothing in the game is selectable, and
+         the long-press callout is off everywhere, buttons included */
+      * {
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+        -webkit-user-select: none;
+        user-select: none;
+        -webkit-touch-callout: none;
+      }
+      ::selection { background: transparent; color: inherit; }
+      ::-moz-selection { background: transparent; color: inherit; }
       html, body { margin: 0; padding: 0; }
       body {
         height: 100dvh;
@@ -689,6 +700,13 @@
           } catch (e) { /* already edge-to-edge; fullscreen is a bonus */ }
         }
         document.addEventListener("pointerdown", goFullscreen);
+
+        /* belt and braces against the blue selection while holding
+           the buttons down: never start a text selection, a drag, or
+           the long-press context menu anywhere in the game */
+        ["selectstart", "dragstart", "contextmenu"].forEach(function (type) {
+          document.addEventListener(type, function (e) { e.preventDefault(); });
+        });
 
         /* ---------------- input ---------------- */
         var keys = { left: false, right: false, up: false, down: false, a: false, start: false };
